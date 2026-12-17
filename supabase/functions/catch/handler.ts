@@ -25,9 +25,10 @@
 //       POST {SUPABASE_URL}/realtime/v1/api/broadcast/{topic}/events/{event}
 //       headers: api-key + Bearer auth (built by credHeaders below)
 //       body:    the payload itself (any JSON value)
-//       topic must EXACTLY match the topic clients join:
-//       supabase-js channel('catch-<tok>') joins 'realtime:catch-<tok>'.
-//       (We use a raw WebSocket client joining the same topic string.)
+//       topic = bare channel name ('catch-<tok>'): the server routes it to
+//       the channel WS clients join as 'realtime:catch-<tok>' (verified
+//       live 2026-12-17: prefixing 'realtime:' here 202s but never delivers).
+//       (We use a raw WebSocket client joining 'realtime:catch-<tok>'.)
 //   * Body cap: 10 MB. Bytes beyond the cap are discarded; the row is stored
 //     with truncated=true and size_bytes = bytes actually stored.
 //   * Non-UTF-8 bodies are stored base64-encoded (body_encoding='base64').
@@ -173,7 +174,10 @@ async function broadcastHit(binTok: string, payload: Record<string, unknown>): P
     console.warn("catch: SUPABASE_URL / anon key missing — skipping broadcast");
     return;
   }
-  const topic = encodeURIComponent(`realtime:${TOPIC_PREFIX}${binTok}`);
+  // REST broadcast topic = bare channel name; the server routes it to the
+  // channel that WS clients join as "realtime:<name>". (Verified live:
+  // "realtime:catch-<tok>" here returns 202 but never reaches joiners.)
+  const topic = encodeURIComponent(`${TOPIC_PREFIX}${binTok}`);
   const endpoint = `${c.url}/realtime/v1/api/broadcast/${topic}/events/${BC_EVENT}`;
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), BC_TIMEOUT_MS);
@@ -205,7 +209,7 @@ function pathSegments(pathname: string): string[] {
     segs = segs.slice(3); // functions/v1/<name>/...
   } else {
     const i = segs.indexOf("catch");
-    if (i > 0) segs = segs.slice(i + 1);
+    if (i >= 0) segs = segs.slice(i + 1); // ops fix: gateway may hand us "/catch/..." (name at index 0)
   }
   return segs;
 }
