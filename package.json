@@ -1,0 +1,19 @@
+{
+  "name": "catch",
+  "version": "0.1.0",
+  "description": "Catch — the request bin that runs on nothing. Static dashboard + Supabase edge function + token-scoped Postgres.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:sql": "node dev/sqltest/run.mjs",
+    "test:efun": "deno test --allow-env --allow-read dev/efun-test/handler_test.ts",
+    "test": "npm run test:sql && npm run test:efun"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "@supabase/realtime-js": "^2.120.1",
+    "deno": "^2.9.9",
+    "pg": "^8.23.1",
+    "ws": "^8.23.3"
+  }
+}

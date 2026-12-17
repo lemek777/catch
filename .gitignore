@@ -1,0 +1,10 @@
+# Dev-only artifacts — never served by GitHub Pages, never committed.
+node_modules/
+
+# Local secret material (the DB password lives outside the repo entirely).
+.env
+.env.*
+*.local
+
+# OS noise
+.DS_Store

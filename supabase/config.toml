@@ -1,0 +1,15 @@
+# ============================================================================
+# Catch v0 — Supabase project configuration (CLI conventions)
+# ----------------------------------------------------------------------------
+# Only the settings that matter for this project are listed. Deploy the
+# function with:  supabase functions deploy catch
+# (from the repo root, so this file and functions/ are picked up).
+# ============================================================================
+
+project_id = "catch-bin"
+
+[functions.catch]
+# The catch-all webhook endpoint cannot present a Supabase JWT — senders are
+# arbitrary webhooks. Authorization is the unguessable bin token in the path,
+# enforced by token-scoped SQL RPCs. JWT verification MUST be off here.
+verify_jwt = false
